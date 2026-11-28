@@ -10,38 +10,32 @@ src/
 ├── lib.rs                  # Public module boundaries
 ├── hooks/                  # Windows hooks and global-hotkey registration
 │   └── mod.rs
+├── gui.rs                  # Native five-tab egui control window
 ├── ime/
 │   ├── mod.rs
 │   ├── engine.rs           # Portable input/mode state and replacement edits
 │   ├── transliteration.rs  # Telex/VNI syllable transformation
 │   └── encoding.rs         # Unicode normalization and accent removal
-└── system/
-    ├── mod.rs
-    ├── config.rs           # Versioned JSON configuration
-    ├── memory.rs           # Process working-set measurement
-    └── startup.rs          # Per-user Windows Run registry entry
+├── system/
+│   ├── mod.rs
+│   ├── config.rs           # Versioned JSON configuration
+│   ├── memory.rs           # Process working-set measurement
+│   └── startup.rs          # Per-user Windows Run registry entry
+└── ai_voice/               # Planned audio capture and AI integration
 ```
 
-Planned feature modules:
-
-```text
-src/
-├── gui/                    # Five-tab UI, tray, overlay, translation tooltip
-├── text_tools/             # Local text transformations and clipboard
-└── ai_voice/               # Audio capture, speech recognition, AI failover
-```
-
-The default build includes the portable core and Windows system integration;
-`gui`, `voice`, and `ai` are opt-in Cargo features so unused UI, audio, and
-network dependencies are not linked into the base executable. Windows hooks,
-registry access, and process-memory measurement are isolated behind
+The default build opens the native egui control window. `voice`, `ai`, and
+`tray` remain opt-in Cargo features so unused audio, network, and tray
+dependencies are not linked into the executable. Windows hooks, registry
+access, and process-memory measurement are isolated behind
 `cfg(target_os = "windows")`.
 
-The portable IME engine produces text edits for a host to apply; the Windows
-keyboard hook is not yet connected to it and currently passes events through.
-The opt-in mouse hook supports click-to-type and never persists or logs typed
-text. API credentials should be stored in Windows Credential Manager rather
-than plaintext in `config.json` when the AI module is implemented.
+The GUI has five navigation tabs and persists its basic configuration. Some
+controls are informational placeholders: global hotkeys and keyboard-hook
+integration, smart app switching, tray behavior, voice, and AI are not yet
+connected. The portable IME engine is tested separately. API credentials
+should be stored in Windows Credential Manager rather than plaintext in
+`config.json` when the AI module is implemented.
 
 ## Build
 
@@ -49,6 +43,12 @@ than plaintext in `config.json` when the AI module is implemented.
 cargo build --release
 ```
 
-Build and run the Windows application on Windows. The portable core can also be
-checked on other platforms; Windows system operations return an explicit
-unsupported-platform error there.
+For a Windows x64 executable:
+
+```sh
+cargo build --release --target x86_64-pc-windows-gnu
+```
+
+The checked-in GUI executable is `dist/vietkey-ai.exe`. Run it on Windows; the
+portable core can also be built on other platforms, where Windows system
+operations return an explicit unsupported-platform error.
